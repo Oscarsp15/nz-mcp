@@ -8,6 +8,12 @@ Cada entrada se documenta en **español** y **english**.
 
 ## [Unreleased]
 
+### Fixed
+- ES: `serve` marca como error MCP la llamada a una herramienta desconocida. La respuesta
+  conserva el nombre solicitado e indica cómo consultar `tools/list` (#214).
+- EN: `serve` flags an unknown tool call as an MCP error. The response keeps the requested
+  name and directs the client to `tools/list` (#214).
+
 ## [0.1.0a6] - 2026-09-18
 
 ### Added

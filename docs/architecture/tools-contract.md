@@ -1720,7 +1720,9 @@ Todas las tools devuelven errores con estructura estable:
 `hint_en` / `hint_es` están **siempre presentes** y valen `null` cuando ninguna regla es lo bastante específica: un campo que aparece y desaparece es más difícil de ramificar para un modelo que un `null` (ADR 0023). Un hint genérico ("revisa los argumentos") no se emite nunca. Cuando el error se construye con hints en su `context` (caso de `CONNECTION_FAILED`), el servidor los **promociona** al nivel superior y los quita del `context` para no enviarlos dos veces.
 
 Códigos estables (contrato):
-`GUARD_REJECTED`, `PERMISSION_DENIED`, `PROFILE_NOT_FOUND`, `CONNECTION_FAILED`, `QUERY_TIMEOUT`, `RESULT_TOO_LARGE`, `RESPONSE_TOO_LARGE`, `INPUT_TOO_BROAD`, `INVALID_INPUT`, `CONFIRM_REQUIRED`, `NETEZZA_ERROR`, `INTERNAL_ERROR`, `OBJECT_NOT_FOUND`, `SECTION_NOT_FOUND`, `PROCEDURE_ALREADY_EXISTS`, `OVERLOAD_AMBIGUOUS`, `CLONE_VALIDATION_FAILED`.
+`GUARD_REJECTED`, `PERMISSION_DENIED`, `PROFILE_NOT_FOUND`, `CONNECTION_FAILED`, `QUERY_TIMEOUT`, `RESULT_TOO_LARGE`, `RESPONSE_TOO_LARGE`, `INPUT_TOO_BROAD`, `INVALID_INPUT`, `CONFIRM_REQUIRED`, `NETEZZA_ERROR`, `INTERNAL_ERROR`, `OBJECT_NOT_FOUND`, `SECTION_NOT_FOUND`, `PROCEDURE_ALREADY_EXISTS`, `OVERLOAD_AMBIGUOUS`, `CLONE_VALIDATION_FAILED`, `UNKNOWN_TOOL`.
+
+Cuando `tools/call` pide un nombre que no está registrado, `serve` devuelve un resultado MCP con `isError: true`. Tanto el texto JSON como `structuredContent` contienen el error `UNKNOWN_TOOL`, el nombre en `context.tool` y la indicación de consultar `tools/list` en ambos idiomas. El cliente puede continuar en la misma sesión.
 
 `INVALID_INPUT` cubre tanto las validaciones de las tools como **todo** `ValidationError` de pydantic al validar los argumentos. En el caso de pydantic el `detail` es un resumen compacto `campo: motivo` separado por `; ` (sin la URL de docs ni el valor de entrada que `str(exc)` incluye), acotado a 5 campos más `(+N more)`. Si faltan argumentos obligatorios el hint los nombra; si sobran argumentos desconocidos y no falta ninguno, nombra los que hay que quitar; en cualquier otro caso el hint es `null`.
 

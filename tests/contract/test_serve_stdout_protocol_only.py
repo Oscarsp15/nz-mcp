@@ -137,6 +137,12 @@ def _session_payload() -> str:
             "method": "tools/call",
             "params": {"name": "nz_list_databases", "arguments": {}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "nz_does_not_exist", "arguments": {}},
+        },
     ]
     return "".join(json.dumps(request) + "\n" for request in requests)
 
@@ -250,7 +256,7 @@ def collect_protocol_violations(stdout: str) -> list[str]:
 @pytest.mark.contract
 def test_serve_stdout_carries_only_jsonrpc_frames(tmp_path: Path) -> None:
     """Start ``serve`` for real and assert its stdout is pure protocol, before and during."""
-    stdout, stderr, returncode = _drive_serve(tmp_path, expected_ids={1, 2, 3})
+    stdout, stderr, returncode = _drive_serve(tmp_path, expected_ids={1, 2, 3, 4})
     assert returncode == 0, stderr
 
     violations = collect_protocol_violations(stdout)
@@ -268,6 +274,19 @@ def test_serve_stdout_carries_only_jsonrpc_frames(tmp_path: Path) -> None:
     # The tool call must have reached a handler, not died in the transport.
     call = next(frame for frame in frames if frame.get("id") == 3)
     assert "result" in call or "error" in call, f"the tool call was not dispatched: {call}"
+
+    # A stale catalog must not leave the client waiting for a missing tool.
+    replies = [frame for frame in frames if frame.get("id") == 4]
+    assert len(replies) == 1
+    result = replies[0]["result"]
+    assert result["isError"] is True
+    assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+    error = result["structuredContent"]["error"]
+    assert error["code"] == "UNKNOWN_TOOL"
+    assert error["context"]["tool"] == "nz_does_not_exist"
+    for locale in ("es", "en"):
+        assert "nz_does_not_exist" in error[f"message_{locale}"]
+        assert "tools/list" in error[f"hint_{locale}"]
 
 
 @pytest.mark.contract
