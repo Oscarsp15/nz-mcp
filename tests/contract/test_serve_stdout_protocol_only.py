@@ -278,9 +278,15 @@ def test_serve_stdout_carries_only_jsonrpc_frames(tmp_path: Path) -> None:
     # A stale catalog must not leave the client waiting for a missing tool.
     replies = [frame for frame in frames if frame.get("id") == 4]
     assert len(replies) == 1
-    error = replies[0]["result"]["structuredContent"]["error"]
+    result = replies[0]["result"]
+    assert result["isError"] is True
+    assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+    error = result["structuredContent"]["error"]
     assert error["code"] == "UNKNOWN_TOOL"
     assert error["context"]["tool"] == "nz_does_not_exist"
+    for locale in ("es", "en"):
+        assert "nz_does_not_exist" in error[f"message_{locale}"]
+        assert "tools/list" in error[f"hint_{locale}"]
 
 
 @pytest.mark.contract

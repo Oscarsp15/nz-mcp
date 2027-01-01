@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import partial
@@ -222,6 +223,7 @@ def _i18n_key_for(code: str) -> str | None:
         # Without these two the payload said literally "INVALID_INPUT" and the reason
         # only survived inside ``context`` (issue #142).
         "INVALID_INPUT": "INVALID_INPUT",
+        "UNKNOWN_TOOL": "UNKNOWN_TOOL",
         "OBJECT_NOT_FOUND": "OBJECT_NOT_FOUND",
         # sql_guard / tool-specific rejection codes → GUARD_REJECTED.* catalog keys
         "STACKED_NOT_ALLOWED": "GUARD_REJECTED.STACKED_NOT_ALLOWED",
@@ -273,6 +275,13 @@ def build_mcp_server(
             limiter=limiter,
         )
         if isinstance(out, dict):
+            # The SDK marks plain dicts as successful, even with an error envelope.
+            if out.get("error", {}).get("code") == "UNKNOWN_TOOL":
+                return types.CallToolResult(
+                    content=[types.TextContent(type="text", text=json.dumps(out, indent=2))],
+                    structuredContent=out,
+                    isError=True,
+                )
             return out
         if isinstance(out, tuple):
             blocks, meta = out

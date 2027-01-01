@@ -107,6 +107,8 @@ def hints_for_error(code: str, context: Mapping[str, Any]) -> dict[str, str] | N
         return _catalog_override_hints(context)
     if code == "KEYRING_UNAVAILABLE":
         return both("KEYRING_UNAVAILABLE.HINT.CLIENT")
+    if code == "UNKNOWN_TOOL":
+        return both("UNKNOWN_TOOL.HINT")
     return None
 
 

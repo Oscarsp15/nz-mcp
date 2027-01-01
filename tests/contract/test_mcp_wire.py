@@ -74,6 +74,11 @@ def test_mcp_tools_list_and_call(two_profiles: Path) -> None:
             # ADR 0019: no tool advertises an output schema.
             assert all(tool.outputSchema is None for tool in listing.tools)
 
+            # A stale name must not prevent the next call on the same session.
+            with anyio.fail_after(10):
+                missing = await client.call_tool("nz_does_not_exist", {})
+                assert missing.isError
+
             call_ok: CallToolResult = await client.call_tool("nz_current_profile", {})
             assert call_ok.structuredContent is not None
             assert call_ok.structuredContent["result"]["profile"] == "dev"

@@ -239,6 +239,14 @@ MESSAGES: Final[dict[str, Message]] = {
         "en": "The profile's Netezza user lacks the required privilege. nz-mcp cannot grant it: check which user you are running as with nz_current_profile and ask a DBA for the grant.",
     },
     # Tool input validation
+    "UNKNOWN_TOOL": {
+        "es": "La herramienta «{tool}» no está registrada.",
+        "en": "The tool '{tool}' is not registered.",
+    },
+    "UNKNOWN_TOOL.HINT": {
+        "es": "Consulta tools/list y repite la llamada con un nombre del catálogo actual.",
+        "en": "Call tools/list and retry with a name from the current catalog.",
+    },
     "INVALID_INPUT": {
         "es": "Argumento inválido: {detail}",
         "en": "Invalid argument: {detail}",
