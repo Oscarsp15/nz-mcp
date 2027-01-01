@@ -8,6 +8,12 @@ Cada entrada se documenta en **español** y **english**.
 
 ## [Unreleased]
 
+### Fixed
+- ES: Si falla el recuento de filas en la simulación de `nz_delete`, el error identifica
+  la operación como `execute_delete` (#144).
+- EN: A failed row count during an `nz_delete` dry run now reports `execute_delete`
+  as the operation (#144).
+
 ## [0.1.0a6] - 2026-09-18
 
 ### Added

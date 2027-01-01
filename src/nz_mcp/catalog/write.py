@@ -305,7 +305,7 @@ def execute_update(
                 detail=f"Unexpected statement kind for dry-run count: {count_parsed.kind}",
             )
         start = time.monotonic()
-        n = _run_scalar_count(profile, password, count_parsed.raw, ())
+        n = _run_scalar_count(profile, password, count_parsed.raw, (), operation="execute_update")
         duration_ms = int((time.monotonic() - start) * 1000)
         return {
             "updated": 0,
@@ -385,7 +385,7 @@ def execute_delete(
                 detail=f"Unexpected statement kind for dry-run count: {count_parsed.kind}",
             )
         start = time.monotonic()
-        n = _run_scalar_count(profile, password, count_parsed.raw, ())
+        n = _run_scalar_count(profile, password, count_parsed.raw, (), operation="execute_delete")
         duration_ms = int((time.monotonic() - start) * 1000)
         return {
             "deleted": 0,
@@ -437,7 +437,7 @@ def _run_scalar_count(
     sql: str,
     params: tuple[Any, ...],
     *,
-    operation: str = "execute_update",
+    operation: str,
 ) -> int:
     connection = cast(_ConnectionLike, open_connection(profile, password))
     try:

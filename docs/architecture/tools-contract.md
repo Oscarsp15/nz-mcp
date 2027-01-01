@@ -653,6 +653,8 @@ Implementación: una única sentencia parametrizada `INSERT INTO ... (cols) SELE
 
 **Output** (dry-run `true`): `{ "updated": 0, "would_update": N, "dry_run": true, "confirm_required": true, "duration_ms": T }`
 
+Si falla la consulta de recuento en la simulación, el contexto de `NETEZZA_ERROR` indica `operation="execute_update"`.
+
 **Output** (ejecución real): `{ "updated": N, "duration_ms": T, "dry_run": false }`
 
 **Regla de seguridad**: `sql_guard` rechaza `UPDATE` sin `WHERE` y, salvo
@@ -668,6 +670,8 @@ Mismo patrón que `nz_update` con `where` obligatorio, `dry_run` default `true` 
 `confirm_full_table` default `false`.
 
 **Output** (dry-run `true`): `{ "deleted": 0, "would_delete": N, "dry_run": true, "confirm_required": true, "duration_ms": T }`
+
+Si falla la consulta de recuento en la simulación, el contexto de `NETEZZA_ERROR` indica `operation="execute_delete"`.
 
 **Output** (ejecución real): `{ "deleted": N, "duration_ms": T, "dry_run": false }`
 

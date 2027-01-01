@@ -10,7 +10,7 @@ import pytest
 
 from nz_mcp.catalog.write import _run_scalar_count, execute_delete, execute_insert, execute_update
 from nz_mcp.config import Profile
-from nz_mcp.errors import GuardRejectedError, InvalidInputError
+from nz_mcp.errors import GuardRejectedError, InvalidInputError, NetezzaError
 from nz_mcp.sql_guard import validate as guard_validate
 
 _PROFILE = Profile(
@@ -128,6 +128,30 @@ def test_execute_delete_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
     assert out["would_delete"] == 3
 
 
+@pytest.mark.parametrize("operation", ["execute_update", "execute_delete"])
+def test_dry_run_count_error_preserves_operation(
+    monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    cursor = MagicMock()
+    cursor.execute.side_effect = OSError("count failed")
+    conn = _mock_conn(cursor)
+    monkeypatch.setattr("nz_mcp.catalog.write.get_password", lambda _n: "pw")
+    monkeypatch.setattr("nz_mcp.catalog.write.open_connection", lambda *_a, **_k: conn)
+
+    with pytest.raises(NetezzaError) as exc:
+        if operation == "execute_update":
+            execute_update(
+                _PROFILE, "DEV", "PUBLIC", "TAB", {"X": 1}, "ID = 1", dry_run=True, confirm=False
+            )
+        else:
+            execute_delete(_PROFILE, "DEV", "PUBLIC", "TAB", "ID = 1", dry_run=True, confirm=False)
+
+    cursor.execute.assert_called_once()
+    assert cursor.execute.call_args.args[0].startswith("SELECT COUNT")
+    assert exc.value.context["operation"] == operation
+    conn.close.assert_called_once()
+
+
 def test_database_mismatch() -> None:
     with pytest.raises(InvalidInputError):
         execute_insert(
@@ -195,7 +219,7 @@ def test_run_scalar_count_dict_row(monkeypatch: pytest.MonkeyPatch) -> None:
     cursor.fetchone.return_value = {"C": 42}
     conn = _mock_conn(cursor)
     monkeypatch.setattr("nz_mcp.catalog.write.open_connection", lambda *_a, **_k: conn)
-    n = _run_scalar_count(_PROFILE, "pw", "SELECT 1", ())
+    n = _run_scalar_count(_PROFILE, "pw", "SELECT 1", (), operation="execute_update")
     assert n == 42
 
 
